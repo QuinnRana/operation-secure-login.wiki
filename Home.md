@@ -27,7 +27,7 @@ The [README](https://github.com/QuinnRana/operation-secure-login/blob/da12c7c423
 
 This is an educational implementation, not a production-ready authentication service. The secure login returns a success message; the inspected action does not create a persistent authenticated session. The attack page is intentionally vulnerable.
 
-## Current snapshot
+## Historical snapshot (before PRs #16 and #17 merged)
 
 - `main` and `codex/development` point to the same application baseline above.
 - The branches response reports `main` as protected and `codex/development` as unprotected. Exact protection settings and bypasses were not retrieved.
@@ -43,3 +43,7 @@ All contribution claims here come from repository metadata, code, issue bodies, 
 ## Classroom boundary
 
 Use fictional records and the supplied payload only in the authorized local lab. Bind development to `127.0.0.1`; do not publish the vulnerable endpoint to solve teammate access. Keep baseline attack evidence before defensive changes.
+
+## Publication update — October 21, 2026
+
+PRs #16 and #17 are now merged into `codex/development`. Issues #3, #4, and #6 are closed as completed. The pages retain DavidE2525’s original evidence snapshot and attribution; historical issue and PR states in those pages describe the earlier snapshot.
