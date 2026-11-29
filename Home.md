@@ -4,6 +4,17 @@ Repository evidence snapshot: **October 21, 2026**. Application baseline: [`da12
 
 This wiki explains the CIS 3353 Build–Attack–Defend classroom project, how the code works, who GitHub credits for recorded activity, why work was proposed, and what still needs evidence. Originally authored by DavidE2525 in repository commits 0bd0129 and b95e78e, this documentation is now published in the GitHub Wiki. The historical snapshot below records the state at the time it was written.
 
+## Start here (updated November 28, 2026)
+
+| Page | What it covers |
+| --- | --- |
+| [Architecture](Architecture) | Data-flow diagram, trust boundaries and request flows |
+| [Setup](Setup) | Runbook to rebuild the project from scratch, with the reason for each choice and recorded test results |
+| [Sprint Notes](Sprint-Notes) | What happened in each two-week sprint, from the repository history |
+| [Final Report](Final-Report) | Build, Attack and Defend, each control's evidence, plain-language explanations and residual risk |
+
+The pages below are the October 21 snapshot originally written by DavidE2525. They are kept as history; the pages above describe the current state.
+
 ## Read the wiki
 
 | Page | What it answers |
@@ -47,3 +58,7 @@ Use fictional records and the supplied payload only in the authorized local lab.
 ## Publication update — October 21, 2026
 
 PRs #16 and #17 are now merged into `codex/development`. Issues #3, #4, and #6 are closed as completed. The pages retain DavidE2525’s original evidence snapshot and attribution; historical issue and PR states in those pages describe the earlier snapshot.
+
+## Status update — November 28, 2026
+
+Since the October 21 snapshot, the project added: a separate lab database, a defended lab with bound parameters and salted password hashes, rate limiting with outcome-only logging, server-side sessions with logout, anti-framing security headers, automated tests run by GitHub Actions (required on `main`), and before/after evidence for each defense. The October 21 statement that the secure login "does not create a persistent authenticated session" is no longer true: a successful login now starts a server-side session (PRs #33 and #34). The submitted version is on `main` (PR #44). See [Final Report](Final-Report) for the evidence and [Sprint Notes](Sprint-Notes) for the timeline.
