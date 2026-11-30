@@ -4,6 +4,12 @@
 
 How a browser request reaches each database, and where the trust boundaries are. Based on `codex/development` `af8dbec` (2026-11-18). Part of [issue #12](https://github.com/QuinnRana/operation-secure-login/issues/12).
 
+## Architecture image
+
+![Operation Secure Login architecture: browser, application server and separate secure and lab databases](https://raw.githubusercontent.com/wiki/QuinnRana/operation-secure-login/images/architecture.png)
+
+[Open full-size architecture image](https://raw.githubusercontent.com/wiki/QuinnRana/operation-secure-login/images/architecture.png)
+
 ## Architecture in plain language
 
 Operation Secure Login has **three logical layers inside one web application**. These layers separate the interface, security decisions and stored data; they are not three separate servers or microservices.
