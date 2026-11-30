@@ -1,8 +1,52 @@
 # Architecture
 
-> Copied from [`docs/ARCHITECTURE.md`](https://github.com/QuinnRana/operation-secure-login/blob/main/docs/ARCHITECTURE.md) on `main` (submitted version, commit `e996295`, 2026-11-23). The repository file is the source of truth; evidence files live in the repository at the linked paths.
+> Technical reference copied from [`docs/ARCHITECTURE.md`](https://github.com/QuinnRana/operation-secure-login/blob/main/docs/ARCHITECTURE.md) on `main` (release version, commit `e996295`, 2026-11-23). The repository file is the source of truth; evidence files live in the repository at the linked paths.
 
 How a browser request reaches each database, and where the trust boundaries are. Based on `codex/development` `af8dbec` (2026-11-18). Part of [issue #12](https://github.com/QuinnRana/operation-secure-login/issues/12).
+
+## Architecture in plain language
+
+Operation Secure Login has **three logical layers inside one web application**. These layers separate the interface, security decisions and stored data; they are not three separate servers or microservices.
+
+| Layer | Role in this project | Technology |
+|---|---|---|
+| Frontend / presentation | Shows the login form, account page, lab forms and results. Collects input and sends it to the server. | React, TypeScript and Tailwind CSS |
+| Backend / application | Validates input, queries accounts, checks password hashes, limits login attempts, manages sessions and handles logout. The server decides whether access is allowed. | vinext server actions on the Cloudflare Workers runtime |
+| Data / storage | Stores account records, password hashes, session-token digests and attempt limits. Uses separate database bindings for normal login and the classroom lab. | Cloudflare D1, based on SQLite |
+
+```mermaid
+flowchart TD
+  Browser["Browser: React interface"] --> Server["Server actions: validation and security checks"]
+  Server --> Normal["Normal login and account routes"]
+  Server --> Labs["Attack and defended lab routes"]
+  Normal --> DB[("DB: users, sessions and attempt limits")]
+  Labs --> Guard{"Separate LAB_DB available?"}
+  Guard -->|Yes| LabDB[("LAB_DB: fictional lab accounts and attempt limits")]
+  Guard -->|No| Unavailable["Return unavailable"]
+```
+
+### Example: a normal login
+
+1. The user enters a username and password in the browser.
+2. The form sends a POST to a server action; the browser does not connect directly to the database.
+3. The server validates the fields and checks the account's login-attempt limit.
+4. It finds the account with a bound SQL parameter and verifies the password against its salted hash.
+5. If the credentials are valid, the server creates a session, sets an HttpOnly cookie and redirects to `/account`.
+6. The account page checks the session on each request. Logout invalidates the stored session and clears the cookie.
+
+### Why the two databases matter
+
+The normal login uses `DB`. The classroom Attack Lab and Defended Lab both use `LAB_DB`, containing fictional training records. The lab helper refuses to use a missing lab binding or the same binding object as `DB`; actual isolation also requires distinct databases in the configuration.
+
+The Attack Lab deliberately demonstrates unsafe SQL construction. The Defended Lab demonstrates bound parameters, salted password hashes, generic failure messages and rate limiting. **The two labs share the lab database**, so the vulnerable example must be treated as able to read other lab tables. Their database is separate from normal account and session storage.
+
+The repository's production configuration omits `LAB_DB`, disabling both lab routes there. This describes the configuration in source; it does not certify the settings of every running deployment.
+
+### Short explanation for the presentation
+
+> Our project separates the user interface, server security logic and database storage. The browser collects input, but the server decides whether access is allowed. We keep fictional training records in a separate lab database so we can compare an intentionally vulnerable login with a defended version while keeping normal account data outside that lab database.
+
+The technical diagram and file references below give the implementation details behind this overview.
 
 ## Components
 
