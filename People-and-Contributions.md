@@ -1,6 +1,39 @@
 # People and contributions
 
-[Wiki home](Home) · Snapshot: October 21, 2026
+[Wiki home](Home) · Original snapshot: October 21, 2026 · Verification supplement: December 2, 2026
+
+## David Emetu — Windows runtime and security-header verification
+
+Documentation updated December 2, 2026. The original test result was reported in [PR #38](https://github.com/QuinnRana/operation-secure-login/pull/38#issuecomment-6871584649) on November 14, 2026 (UTC). The pull request was merged on November 15.
+
+David's contribution included the PowerShell smoke-test script `scripts/check-security-headers.ps1`, which sends HTTP requests to the local application, requires HTTP 200 for each route and compares the actual response headers with the expected anti-framing policy. The script rejects non-loopback URLs and exits with status 1 when a check fails.
+
+| Route | Recorded result |
+| --- | --- |
+| `/` | PASS |
+| `/attack-lab` | PASS |
+| `/defended-lab` | PASS |
+
+For each route, the script checks `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`. These directives instruct browsers to prevent the page from being framed and help protect against clickjacking.
+
+To reproduce the verification on Windows from the application repository, start the development server:
+
+```powershell
+pnpm.cmd install
+pnpm.cmd dev --host 127.0.0.1
+```
+
+In a second PowerShell window, from the application repository, run the following using the actual local URL printed by the server:
+
+```powershell
+powershell.exe -NoProfile -File .\scripts\check-security-headers.ps1 -BaseUrl http://127.0.0.1:3000
+```
+
+The three recorded passing results demonstrate route availability and the expected response headers on the local instance tested. The test does not exercise credential validation, SQL injection rejection, session enforcement or a full browser clickjacking attempt.
+
+Related evidence: [merged PR #38](https://github.com/QuinnRana/operation-secure-login/pull/38), [recorded test results](https://github.com/QuinnRana/operation-secure-login/pull/38#issuecomment-6871584649), and [User Story #46 — clear setup and security documentation](https://github.com/QuinnRana/operation-secure-login/issues/46). User Story #46 was recorded retrospectively on November 29 and remains open for acceptance review.
+
+The following sections preserve the October 21 historical snapshot.
 
 ## Verified identities and attribution
 
